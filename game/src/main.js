@@ -211,6 +211,7 @@ function useHint() {
 // a marker. Two charges per dive, 25 points each.
 function useSonar() {
   if (game.screen !== 'play' || game.sonarLeft <= 0) return;
+  if (performance.now() - game.sonarAt < 1800) return; // one sweep at a time
   game.sonarLeft -= 1;
   game.sonarAt = performance.now();
   game.score = Math.max(0, game.score - 25);
@@ -221,7 +222,7 @@ function useSonar() {
   announce('Sonar pulse sent. ' + game.sonarLeft + ' charges left.');
 }
 function drawSonar(now) {
-  const age = shotMode ? 900 : now - game.sonarAt; // staged shots: ring mid-sweep
+  const age = shotMode ? 734 : now - game.sonarAt; // staged shots: ring mid-sweep
   if (age < 0 || age > 1800) return;
   const radius = (age / 1800) * 390;
   for (const panel of PANELS) {
@@ -697,10 +698,10 @@ window.addEventListener('keydown', (event) => {
 // play for the entry screenshots: real rendering, real markers, real counter.
 function stageShot() {
   const stages = {
-    cover: { level: 0, found: 3, score: 375, streak: 3, timeLeft: 104, message: 'Found: the gate lantern went dark  +150' },
-    library: { level: 1, found: 2, score: 225, streak: 2, timeLeft: 96, message: 'Found: a fish replaced the jellyfish outside  +125' },
-    ballroom: { level: 3, found: 3, score: 375, streak: 3, timeLeft: 121, message: 'Found: the lead jellyfish grew a crown  +150' },
-    whale: { level: 5, found: 4, score: 550, streak: 4, timeLeft: 118, message: 'Found: the baby whale turned pink  +175' },
+    cover: { level: 0, found: 3, score: 350, streak: 3, timeLeft: 104, message: 'Found: the gate lantern went dark  +150' },
+    library: { level: 1, found: 2, score: 200, streak: 2, timeLeft: 96, message: 'Found: a fish replaced the jellyfish outside  +125' },
+    ballroom: { level: 3, found: 3, score: 350, streak: 3, timeLeft: 121, message: 'Found: the lead jellyfish grew a crown  +150' },
+    whale: { level: 5, found: 4, score: 525, streak: 4, timeLeft: 118, message: 'Found: the baby whale turned pink  +175' },
   };
   if (shotMode === 'map') { game.unlocked = 6; game.stars = { gate: 3, library: 2, kelp: 3, ballroom: 2, vent: 3 }; game.screen = 'map'; return; }
   if (shotMode === 'title') { game.screen = 'title'; return; }

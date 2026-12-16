@@ -309,12 +309,16 @@ function shelf(ctx, x, y, w, seed, gapAt = -1) {
     let idx = 0;
     while (bx < x + w - 18) {
       const bw = 13 + r() * 10, bh = 40 + r() * 10;
-      if (!(row === 0 && idx === gapAt)) {
-        ctx.fillStyle = cols[Math.floor(r() * cols.length)];
+      const bookColor = cols[Math.floor(r() * cols.length)]; // always consume rng: no cascade
+      if (row === 0 && idx === gapAt) {
+        ctx.fillStyle = 'rgba(255,240,210,0.16)';
+        ctx.fillRect(bx, by + 48 - bh, bw, bh); // clean empty slot, neighbours unmoved
+      } else {
+        ctx.fillStyle = bookColor;
         ctx.fillRect(bx, by + 48 - bh, bw, bh);
         ctx.fillStyle = 'rgba(255,240,210,0.75)'; ctx.fillRect(bx + 2, by + 54 - bh, bw - 4, 3);
       }
-      bx += bw + 3 + (row === 0 && idx === gapAt ? 22 : 0); idx++;
+      bx += bw + 3; idx++;
     }
     ctx.fillStyle = '#6e4a2c'; ctx.fillRect(x - 4, by + 48, w + 8, 8);
   }
@@ -916,7 +920,7 @@ export const LEVELS = [
       { id: 'glass', x: 400, y: 304, r: 62, label: 'the stained glass changed its colours', spots: [[348, 220], [452, 388]] },
       { id: 'school', x: 322, y: 456, r: 48, label: 'one fish rebelled and turned red' },
       { id: 'anchor', x: 640, y: 486, r: 62, label: 'the great anchor vanished' },
-      { id: 'crab', x: 128, y: 520, r: 54, label: 'the crab raised one claw' },
+      { id: 'crab', x: 128, y: 520, r: 54, label: 'the crab raised one claw', spots: [[183, 479]] },
     ],
   },
   {
@@ -942,8 +946,8 @@ export const LEVELS = [
       { id: 'plume', x: 196, y: 230, r: 62, label: 'the black smoker turned white', spots: [[196, 160], [210, 300]] },
       { id: 'snail', x: 286, y: 368, r: 54, label: 'the snail shell turned violet' },
       { id: 'worms', x: 120, y: 520, r: 56, label: 'the tube worms turned blue' },
-      { id: 'crystals', x: 446, y: 500, r: 58, label: 'the tallest crystal is gone' },
-      { id: 'crab', x: 612, y: 486, r: 58, label: 'the yeti crab raised one claw' },
+      { id: 'crystals', x: 446, y: 500, r: 58, label: 'the tallest crystal is gone', spots: [[446, 436]] },
+      { id: 'crab', x: 612, y: 486, r: 58, label: 'the yeti crab raised one claw', spots: [[670, 442]] },
     ],
   },
   {
