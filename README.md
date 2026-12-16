@@ -15,8 +15,14 @@ disagree before the air runs out.
   changes, missing objects, counts that shifted, a compass that swung.
 - **Sonar pulse (new):** two charges per dive. A teal ring sweeps out from
   the centre of both portholes and pings every unfound difference it
-  passes — briefly. Remember where it sang; no marker stays behind.
-  Costs 25 points, key `S`.
+  passes — at *every* changed place, so a difference that moved two
+  birds or darkened a row of windows sings at each spot. Briefly:
+  remember where it sang; no marker stays behind. Costs 25 points, key `S`.
+- **Evening polish:** slow brass gears tick behind the portholes, the
+  glass carries a diagonal sheen, foreground silhouettes and caustic
+  light give each dive depth, and the subtlest lies (gold manta spots, a
+  blushing whale belly, the librarian's teal tome, the propped piano
+  lid) now read clearly once spotted.
 - **A counter that never leaves you guessing:** gold rings and stars mark
   each difference found on *both* views, and the header counts down exactly
   how many differences are left, dot by dot.

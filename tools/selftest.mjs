@@ -36,7 +36,13 @@ for (const level of LEVELS) {
     check(level.id + '/' + d.id + ': target inside painting',
       d.x > 0 && d.x < 800 && d.y > 0 && d.y < 600 && d.r >= 34);
     check(level.id + '/' + d.id + ': has a label', typeof d.label === 'string' && d.label.length > 8);
+    for (const [sx, sy] of d.spots || []) {
+      check(level.id + '/' + d.id + ': spot inside painting (click + sonar target)',
+        sx > 0 && sx < 800 && sy > 0 && sy < 600);
+    }
   }
+  const totalSpots = level.diffs.reduce((n, d) => n + 1 + (d.spots || []).length, 0);
+  check(level.id + ': sonar has a target per changed place', totalSpots >= level.diffs.length);
   for (let i = 0; i < level.diffs.length; i++) {
     for (let j = i + 1; j < level.diffs.length; j++) {
       const a = level.diffs[i], b = level.diffs[j];

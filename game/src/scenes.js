@@ -22,6 +22,48 @@ function bubbles(ctx, seed, n = 46, maxY = 560) {
     ctx.beginPath(); ctx.arc(x - s * 0.35, y - s * 0.35, Math.max(1, s * 0.22), 0, Math.PI * 2); ctx.fill();
   }
 }
+// Foreground silhouettes and light-play that sit in front of a scene.
+// Painted identically for both twins — depth, never a difference.
+function foreground(ctx, color, seed = 9) {
+  const r = rng(seed);
+  ctx.fillStyle = color;
+  for (const side of [0, 1]) {
+    const baseX = side ? 800 : 0, dir = side ? -1 : 1;
+    ctx.beginPath();
+    ctx.moveTo(baseX, 600);
+    ctx.quadraticCurveTo(baseX + dir * (52 + r() * 30), 556, baseX + dir * (20 + r() * 22), 516 + r() * 30);
+    ctx.quadraticCurveTo(baseX + dir * (70 + r() * 26), 566, baseX + dir * (108 + r() * 30), 600);
+    ctx.closePath(); ctx.fill();
+  }
+}
+function caustics(ctx, y, seed = 13, alpha = 0.16) {
+  const r = rng(seed);
+  ctx.strokeStyle = 'rgba(220,255,248,' + alpha + ')';
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 26; i++) {
+    const x = r() * 760, yy = y + r() * (588 - y), w = 26 + r() * 58;
+    ctx.lineWidth = 2 + r() * 2.6;
+    ctx.beginPath();
+    ctx.moveTo(x, yy);
+    ctx.quadraticCurveTo(x + w / 2, yy - 7 - r() * 6, x + w, yy);
+    ctx.stroke();
+  }
+}
+function sparkleDust(ctx, seed = 19, n = 70, color = 'rgba(230,255,250,') {
+  const r = rng(seed);
+  for (let i = 0; i < n; i++) {
+    const x = r() * 800, y = r() * 580, s = 0.9 + r() * 2.1;
+    ctx.fillStyle = color + (0.25 + r() * 0.55) + ')';
+    ctx.beginPath(); ctx.arc(x, y, s, 0, Math.PI * 2); ctx.fill();
+    if (s > 2.4) {
+      ctx.strokeStyle = color + '0.45)'; ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(x - 7, y); ctx.lineTo(x + 7, y);
+      ctx.moveTo(x, y - 7); ctx.lineTo(x, y + 7);
+      ctx.stroke();
+    }
+  }
+}
 function sand(ctx, y, top, bottom, seed = 5) {
   wash(ctx, 0, y, 800, 600 - y, [[0, top], [1, bottom]]);
   const r = rng(seed);
@@ -293,6 +335,9 @@ function paintGate(ctx, alt) {
   coral(ctx, 756, 576, 1.1, '#ff7a6b', 91);
   kelp(ctx, 196, 580, 150, 'rgba(30,140,100,0.85)', 101);
   kelp(ctx, 612, 584, 120, 'rgba(30,140,100,0.8)', 111);
+  caustics(ctx, 490, 123, 0.20);
+  foreground(ctx, 'rgba(8,64,84,0.55)', 125);
+  sparkleDust(ctx, 127, 56);
   bubbles(ctx, 121, 42);
   grain(ctx, 131, 0.04);
 }
@@ -380,12 +425,25 @@ function paintLibrary(ctx, alt) {
   }
   // octopus librarian with a book
   octopus(ctx, 152, 436, 1.15, '#e87ab0');
-  ctx.save(); ctx.translate(152, 492); ctx.rotate(-0.06);
-  ctx.fillStyle = has('octobook') ? '#3f8a8a' : '#c24b3f';
-  roundRect(ctx, -46, -16, 92, 52, 6); ctx.fill();
-  ctx.fillStyle = '#f6ead2'; roundRect(ctx, -36, -8, 72, 36, 4); ctx.fill();
+  // twin: a bigger teal tome, tilted the other way, gold moon on the cover
+  ctx.save(); ctx.translate(152, 492); ctx.rotate(has('octobook') ? 0.13 : -0.06);
+  if (has('octobook')) glow(ctx, 0, 10, 78, 'rgba(94,234,212,0.55)', 0.65);
+  ctx.fillStyle = has('octobook') ? '#1f7a7a' : '#c24b3f';
+  const bw = has('octobook') ? 112 : 92, bh = has('octobook') ? 62 : 52;
+  roundRect(ctx, -bw / 2, -bh / 2 + 10, bw, bh, 7); ctx.fill();
+  ctx.strokeStyle = has('octobook') ? '#ffd98a' : 'rgba(70,30,24,0.6)';
+  ctx.lineWidth = has('octobook') ? 3.4 : 2.2;
+  roundRect(ctx, -bw / 2, -bh / 2 + 10, bw, bh, 7); ctx.stroke();
+  ctx.fillStyle = has('octobook') ? '#e2f4ec' : '#f6ead2';
+  roundRect(ctx, -36, -8, 72, 36, 4); ctx.fill();
   ctx.strokeStyle = 'rgba(74,54,80,0.6)'; ctx.lineWidth = 2.4;
   for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(-32, -2 + i * 9); ctx.lineTo(-6, -2 + i * 9); ctx.moveTo(6, -2 + i * 9); ctx.lineTo(32, -2 + i * 9); ctx.stroke(); }
+  if (has('octobook')) {
+    ctx.fillStyle = '#ffd166';
+    ctx.beginPath(); ctx.arc(0, 34, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1f7a7a';
+    ctx.beginPath(); ctx.arc(4.5, 31, 7.5, 0, Math.PI * 2); ctx.fill();
+  }
   ctx.restore();
   // globe
   ctx.strokeStyle = '#8a6238'; ctx.lineWidth = 7;
@@ -411,6 +469,11 @@ function paintLibrary(ctx, alt) {
   ctx.beginPath(); ctx.moveTo(mx - 10, my - 10); ctx.lineTo(mx + 10, my + 10); ctx.moveTo(mx + 10, my - 10); ctx.lineTo(mx - 10, my + 10); ctx.stroke();
   lantern(ctx, 268, 128, 0.95, true);
   lantern(ctx, 532, 128, 0.95, true);
+  // warm lamplight pooling on the rug and floorboards
+  glow(ctx, 268, 500, 150, 'rgba(255,205,130,0.35)', 0.5);
+  glow(ctx, 532, 500, 150, 'rgba(255,205,130,0.35)', 0.5);
+  glow(ctx, 400, 540, 210, 'rgba(120,220,230,0.28)', 0.45);
+  sparkleDust(ctx, 193, 44, 'rgba(255,230,190,');
   grain(ctx, 191, 0.045);
 }
 
@@ -449,9 +512,22 @@ function paintKelp(ctx, alt) {
   ctx.beginPath(); ctx.ellipse(0, 16, 62, 20, 0, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = '#2a4a6e'; ctx.lineWidth = 5; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(-8, 38); ctx.quadraticCurveTo(-30, 84, -58, 108); ctx.stroke();
+  // twin: the spots swell into glowing gold coins, unmissable at a glance
+  if (has('manta')) {
+    for (const [dx, dy] of [[-96, -8], [-58, -20], [62, -18], [102, -4], [-30, -26], [34, -27]]) {
+      glow(ctx, dx, dy, 30, 'rgba(255,209,102,0.9)', 0.85);
+    }
+  }
   ctx.fillStyle = has('manta') ? '#ffd166' : 'rgba(255,255,255,0.85)';
   for (const [dx, dy, r] of [[-96, -8, 8], [-58, -20, 6], [62, -18, 7], [102, -4, 8], [-30, -26, 5], [34, -27, 5]]) {
-    ctx.beginPath(); ctx.arc(dx, dy, r, 0, Math.PI * 2); ctx.fill();
+    const rr = has('manta') ? r * 1.65 : r;
+    ctx.beginPath(); ctx.arc(dx, dy, rr, 0, Math.PI * 2); ctx.fill();
+    if (has('manta')) {
+      ctx.strokeStyle = '#a87a1c'; ctx.lineWidth = 2.6; ctx.stroke();
+      ctx.fillStyle = '#fff3c9';
+      ctx.beginPath(); ctx.arc(dx - rr * 0.3, dy - rr * 0.3, rr * 0.28, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffd166';
+    }
   }
   ctx.fillStyle = '#10222e'; ctx.beginPath(); ctx.arc(38, 2, 4, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
@@ -514,6 +590,9 @@ function paintKelp(ctx, alt) {
   kelp(ctx, 756, 596, 360, 'rgba(16,110,80,0.9)', 231);
   kelp(ctx, 700, 596, 240, 'rgba(24,130,92,0.85)', 241);
   kelp(ctx, 104, 596, 210, 'rgba(24,130,92,0.8)', 251);
+  caustics(ctx, 522, 263, 0.16);
+  foreground(ctx, 'rgba(6,52,46,0.60)', 265);
+  sparkleDust(ctx, 267, 62, 'rgba(220,255,225,');
   bubbles(ctx, 261, 40);
   grain(ctx, 271, 0.04);
 }
@@ -586,11 +665,25 @@ function paintBallroom(ctx, alt) {
   ctx.closePath(); ctx.fill();
   ctx.strokeStyle = '#c9a35c'; ctx.lineWidth = 3; ctx.stroke();
   if (has('piano')) {
-    ctx.fillStyle = '#2c2147';
+    // propped lid with its warm wooden underside catching the light,
+    // sheet music on the stand — impossible to confuse with the shut twin
+    glow(ctx, 618, 408, 110, 'rgba(255,205,130,0.55)', 0.6);
+    const lid = ctx.createLinearGradient(536, 452, 700, 372);
+    lid.addColorStop(0, '#6e3a22'); lid.addColorStop(0.55, '#a85a2c'); lid.addColorStop(1, '#c9862c');
+    ctx.fillStyle = lid;
     ctx.beginPath(); ctx.moveTo(536, 450); ctx.lineTo(668, 372); ctx.lineTo(700, 392); ctx.lineTo(584, 452); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#c9a35c'; ctx.stroke();
-    ctx.strokeStyle = '#8a6238'; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.moveTo(640, 452); ctx.lineTo(662, 402); ctx.stroke();
+    ctx.strokeStyle = '#ffd98a'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.strokeStyle = '#e8c877'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(640, 452); ctx.lineTo(664, 400); ctx.stroke();
+    ctx.save(); ctx.translate(572, 428); ctx.rotate(-0.18);
+    ctx.fillStyle = '#f6ead2'; roundRect(ctx, -26, -20, 52, 38, 3); ctx.fill();
+    ctx.strokeStyle = 'rgba(74,54,80,0.75)'; ctx.lineWidth = 2;
+    for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(-20, -12 + i * 8); ctx.lineTo(20, -12 + i * 8); ctx.stroke(); }
+    ctx.fillStyle = '#33243e';
+    for (const [nx, ny] of [[-12, -8], [2, -14], [13, -4], [-4, 4], [10, 10]]) {
+      ctx.beginPath(); ctx.ellipse(nx, ny, 3.6, 2.7, -0.35, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
   }
   ctx.fillStyle = '#f6ead2'; ctx.fillRect(520, 452, 96, 17);
   ctx.fillStyle = '#1c1630';
@@ -633,6 +726,13 @@ function paintBallroom(ctx, alt) {
     ctx.beginPath(); ctx.moveTo(gx - 11, gy - 8); ctx.quadraticCurveTo(gx, gy + 6, gx + 11, gy - 8); ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.moveTo(gx, gy + 10); ctx.lineTo(gx, gy + 20); ctx.moveTo(gx - 9, gy + 21); ctx.lineTo(gx + 9, gy + 21); ctx.stroke();
   }
+  // jellyfish light reflecting on the dance floor
+  for (const [rx, rc] of [[172, 'rgba(255,138,176,0.30)'], [330, 'rgba(127,227,216,0.26)'], [472, 'rgba(255,209,102,0.26)']]) {
+    ctx.fillStyle = rc;
+    ctx.beginPath(); ctx.ellipse(rx, 540, 62, 13, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(rx, 566, 42, 9, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  sparkleDust(ctx, 293, 76, 'rgba(235,225,255,');
   bubbles(ctx, 291, 34);
   grain(ctx, 301, 0.045);
 }
@@ -757,6 +857,8 @@ function paintVent(ctx, alt) {
   crab(ctx, 612, 500, 1.0, '#e8e0d0', has('crab'));
   fish(ctx, 120, 150, 0.72, '#8ab8d8', '#2a4a6e');
   fish(ctx, 232, 236, 0.58, '#d8a8c8', '#6e2a4e', -1);
+  foreground(ctx, 'rgba(4,10,14,0.72)', 403);
+  sparkleDust(ctx, 405, 58, 'rgba(255,205,160,');
   bubbles(ctx, 401, 30);
   grain(ctx, 411, 0.05);
 }
@@ -826,7 +928,12 @@ function paintWhale(ctx, alt) {
     ctx.beginPath(); ctx.moveTo(nx + 9, ny - 38); ctx.quadraticCurveTo(nx + 30, ny - 30, nx + 24, ny - 12);
     ctx.quadraticCurveTo(nx + 18, ny - 24, nx + 13, ny - 26); ctx.closePath(); ctx.fill();
   }
-  whale(ctx, 396, 286, 1.02, '#3a6ea8', has('whale') ? '#ffd9c9' : '#cfe4f2');
+  whale(ctx, 396, 286, 1.02, '#3a6ea8', has('whale') ? '#ff9ec4' : '#cfe4f2');
+  if (has('whale')) {
+    // a proper blush: two warm cheeks of colour along the belly
+    glow(ctx, 316, 338, 74, 'rgba(255,120,170,0.75)', 0.7);
+    glow(ctx, 486, 334, 74, 'rgba(255,120,170,0.75)', 0.7);
+  }
   whale(ctx, 622, 150, 0.34, has('baby') ? '#e87ab0' : '#5a8ec4', '#dceef8', -1);
   sand(ctx, 508, '#2a4a6e', '#12263e', 431);
   // coral city towers with lit windows
@@ -878,6 +985,8 @@ function paintWhale(ctx, alt) {
   coral(ctx, 316, 586, 0.95, '#ff7a6b', 481);
   coral(ctx, 592, 590, 0.85, '#e85a8a', 491);
   starfish(ctx, 356, 560, 0.72, '#ffb84d');
+  foreground(ctx, 'rgba(5,18,40,0.66)', 503);
+  sparkleDust(ctx, 505, 72, 'rgba(205,235,255,');
   bubbles(ctx, 501, 44);
   grain(ctx, 511, 0.045);
 }

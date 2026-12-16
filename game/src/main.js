@@ -237,14 +237,18 @@ function drawSonar(now) {
     }
     for (const d of level().diffs) {
       if (game.found.has(d.id)) continue;
-      const dx = ((d.x - 400) / 800) * panel.w, dy = ((d.y - 300) / 600) * panel.h;
-      if (Math.abs(Math.hypot(dx, dy) - radius) < 30) {
-        const px = cx + dx, py = cy + dy;
-        glow(ctx, px, py, 34, 'rgba(94,234,212,0.95)', 0.9);
-        ctx.strokeStyle = '#d9fff8'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(px, py, 15, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = '#d9fff8';
-        ctx.beginPath(); ctx.arc(px, py, 4.4, 0, Math.PI * 2); ctx.fill();
+      // Ping every changed place, not just the centre: a difference that
+      // moved two birds or lit four shutters sings at each of its spots.
+      for (const [tx, ty] of [[d.x, d.y], ...(d.spots || [])]) {
+        const dx = ((tx - 400) / 800) * panel.w, dy = ((ty - 300) / 600) * panel.h;
+        if (Math.abs(Math.hypot(dx, dy) - radius) < 30) {
+          const px = cx + dx, py = cy + dy;
+          glow(ctx, px, py, 34, 'rgba(94,234,212,0.95)', 0.9);
+          ctx.strokeStyle = '#d9fff8'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(px, py, 15, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#d9fff8';
+          ctx.beginPath(); ctx.arc(px, py, 4.4, 0, Math.PI * 2); ctx.fill();
+        }
       }
     }
     ctx.restore();
@@ -253,19 +257,75 @@ function drawSonar(now) {
 
 /* ------------------------------ drawing ------------------------------ */
 
+// A slow brass gear, half-sunk in the dark at the edge of the frame —
+// the clockwork half of the reef, ticking behind every dive.
+function gear(cx, cy, radius, teeth, angle, alpha) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(angle);
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = '#c9a35c';
+  ctx.beginPath();
+  for (let i = 0; i < teeth; i++) {
+    const a = (i / teeth) * Math.PI * 2, step = (Math.PI * 2) / teeth;
+    const pts = [[a, radius], [a + step * 0.28, radius], [a + step * 0.42, radius * 0.82], [a + step * 0.72, radius * 0.82], [a + step * 0.86, radius]];
+    for (const [pa, pr] of pts) {
+      const px = Math.cos(pa) * pr, py = Math.sin(pa) * pr;
+      if (i === 0 && pa === a) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+  }
+  ctx.closePath(); ctx.fill();
+  ctx.globalAlpha = alpha * 0.55;
+  ctx.fillStyle = '#0a2e3e';
+  ctx.beginPath(); ctx.arc(0, 0, radius * 0.58, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = '#c9a35c'; ctx.lineWidth = radius * 0.10;
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * radius * 0.16, Math.sin(a) * radius * 0.16);
+    ctx.lineTo(Math.cos(a) * radius * 0.58, Math.sin(a) * radius * 0.58);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#e8c877';
+  ctx.beginPath(); ctx.arc(0, 0, radius * 0.17, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
 function backdrop() {
   const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#0a2e3e');
-  g.addColorStop(0.55, '#0e4250');
-  g.addColorStop(1, '#061e2c');
+  g.addColorStop(0, '#0b3444');
+  g.addColorStop(0.5, '#0e4a56');
+  g.addColorStop(1, '#051a28');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
+  glow(ctx, 640, 60, 520, 'rgba(94,234,212,0.40)', 0.55);
+  glow(ctx, 120, 700, 380, 'rgba(46,120,160,0.35)', 0.5);
+  glow(ctx, 1180, 690, 380, 'rgba(122,74,168,0.30)', 0.5);
+  const tick = shotMode ? 0.6 : performance.now() / 24000;
+  gear(-46, -38, 118, 12, tick, 0.20);
+  gear(1330, -30, 138, 14, -tick * 0.8, 0.18);
+  gear(1296, 742, 104, 11, tick * 1.2, 0.15);
+  gear(-30, 750, 92, 10, -tick, 0.14);
   const r = rng(7);
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < 110; i++) {
     ctx.strokeStyle = 'rgba(190,255,245,' + (0.10 + r() * 0.30) + ')'; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.arc(r() * W, r() * H, 1.6 + r() * 4.2, 0, Math.PI * 2); ctx.stroke();
   }
-  glow(ctx, 640, 96, 420, 'rgba(80,220,210,0.35)', 0.5);
+  // plankton sparkle drifting in the submersible's light
+  const p = rng(17);
+  for (let i = 0; i < 130; i++) {
+    const x = p() * W, y = p() * H, s = 0.8 + p() * 1.9;
+    ctx.fillStyle = 'rgba(214,255,248,' + (0.18 + p() * 0.5) + ')';
+    ctx.beginPath(); ctx.arc(x, y, s, 0, Math.PI * 2); ctx.fill();
+    if (s > 2.2) {
+      ctx.strokeStyle = 'rgba(214,255,248,0.4)'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x - 6, y); ctx.lineTo(x + 6, y);
+      ctx.moveTo(x, y - 6); ctx.lineTo(x, y + 6);
+      ctx.stroke();
+    }
+  }
 }
 
 function framePanel(panel, image, label) {
@@ -283,6 +343,24 @@ function framePanel(panel, image, label) {
   ctx.fillStyle = '#12333e';
   ctx.fillRect(panel.x - 3, panel.y - 3, panel.w + 6, panel.h + 6);
   ctx.drawImage(image, panel.x, panel.y, panel.w, panel.h);
+  // porthole glass: a diagonal sheen and a soft inner shadow, identical
+  // on both views so it can never be mistaken for a difference
+  ctx.save();
+  ctx.beginPath(); ctx.rect(panel.x, panel.y, panel.w, panel.h); ctx.clip();
+  const sheen = ctx.createLinearGradient(panel.x, panel.y, panel.x + panel.w * 0.75, panel.y + panel.h);
+  sheen.addColorStop(0, 'rgba(255,255,255,0.13)');
+  sheen.addColorStop(0.32, 'rgba(255,255,255,0.045)');
+  sheen.addColorStop(0.55, 'rgba(255,255,255,0)');
+  ctx.fillStyle = sheen;
+  ctx.fillRect(panel.x, panel.y, panel.w, panel.h);
+  const shade = ctx.createRadialGradient(
+    panel.x + panel.w / 2, panel.y + panel.h / 2, panel.h * 0.42,
+    panel.x + panel.w / 2, panel.y + panel.h / 2, panel.w * 0.72);
+  shade.addColorStop(0, 'rgba(4,20,32,0)');
+  shade.addColorStop(1, 'rgba(4,20,32,0.26)');
+  ctx.fillStyle = shade;
+  ctx.fillRect(panel.x, panel.y, panel.w, panel.h);
+  ctx.restore();
   ctx.strokeStyle = 'rgba(43,32,48,0.65)';
   ctx.lineWidth = 2;
   ctx.strokeRect(panel.x, panel.y, panel.w, panel.h);
@@ -340,6 +418,16 @@ function drawMarkers(now) {
         if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
       ctx.closePath(); ctx.fill();
+      // multi-place differences: a small gold ring on every changed spot
+      for (const [tx, ty] of d.spots || []) {
+        const px = panel.x + (tx / 800) * panel.w;
+        const py = panel.y + (ty / 600) * panel.h;
+        ctx.strokeStyle = 'rgba(255,217,138,0.85)';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(px, py, 17, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#ffd98a';
+        ctx.beginPath(); ctx.arc(px, py, 3.4, 0, Math.PI * 2); ctx.fill();
+      }
     }
   }
   if (game.hint && now - game.hint.at < 2600) {
@@ -520,8 +608,8 @@ function drawTitle() {
   const demo = LEVELS[0];
   const saved = game.levelIndex;
   game.levelIndex = 0;
-  const p1 = { x: 92, y: 238, w: 512, h: 384 };
-  const p2 = { x: 676, y: 238, w: 512, h: 384 };
+  const p1 = { x: 110, y: 240, w: 480, h: 360 };
+  const p2 = { x: 690, y: 240, w: 480, h: 360 };
   const keep = PANELS.slice();
   PANELS[0] = p1; PANELS[1] = p2;
   framePanel(p1, panelImage(demo, false), 'PORT · ORIGINAL');
@@ -536,7 +624,19 @@ function drawTitle() {
   text(ctx, 'Six dives in a brass submersible. The starboard view is lying.', 640, 128, 22, '#d8f4f0', 'center', 600);
   text(ctx, 'Click each disagreement — and ping the sonar when the reef goes quiet.', 640, 158, 19, '#a8d8d4', 'center', 600);
   button('play', 490, 178, 300, 52, game.unlocked > 1 ? 'Continue the dive' : 'Begin the dive', { primary: true, size: 20 });
-  if (game.best > 0) text(ctx, 'Best score so far: ' + game.best, 640, 668, 16, '#a99cc9', 'center', 600, 'Verdana, sans-serif');
+  // feature chips along the keel: what this dive offers, at a glance
+  const chips = ['6 dives', '45 differences', 'sonar pulse', 'magnifying lens', 'streaks & stars'];
+  const chipW = [104, 164, 140, 188, 152];
+  let chipX = 640 - (chipW.reduce((a, b) => a + b, 0) + 14 * (chips.length - 1)) / 2;
+  chips.forEach((label, i) => {
+    ctx.fillStyle = 'rgba(6,34,44,0.72)';
+    roundRect(ctx, chipX, 650, chipW[i], 34, 17); ctx.fill();
+    ctx.strokeStyle = 'rgba(127,227,216,0.55)'; ctx.lineWidth = 1.6;
+    roundRect(ctx, chipX, 650, chipW[i], 34, 17); ctx.stroke();
+    text(ctx, label, chipX + chipW[i] / 2, 668, 15.5, '#aef2e8', 'center', 700, 'Verdana, sans-serif');
+    chipX += chipW[i] + 14;
+  });
+  if (game.best > 0) text(ctx, 'Best score so far: ' + game.best, 640, 706, 15, '#a99cc9', 'center', 600, 'Verdana, sans-serif');
 }
 
 function drawMap() {
