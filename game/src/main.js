@@ -229,10 +229,10 @@ function drawSonar(now) {
     const cx = panel.x + panel.w / 2, cy = panel.y + panel.h / 2;
     ctx.save();
     ctx.beginPath(); ctx.rect(panel.x, panel.y, panel.w, panel.h); ctx.clip();
-    for (const [rr, alpha] of [[radius, 0.95], [radius - 34, 0.55], [radius - 68, 0.30]]) {
+    for (const [rr, alpha] of [[radius, 0.80], [radius - 34, 0.40], [radius - 68, 0.20]]) {
       if (rr <= 0) continue;
       ctx.strokeStyle = 'rgba(94,234,212,' + alpha + ')';
-      ctx.lineWidth = rr === radius ? 4.2 : 2.6;
+      ctx.lineWidth = rr === radius ? 3.4 : 2.1;
       ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.stroke();
     }
     for (const d of level().diffs) {

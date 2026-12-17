@@ -276,6 +276,31 @@ function paintGate(ctx, alt) {
   hill(ctx, 470, 90, 'rgba(18,90,110,0.55)', 21);
   hill(ctx, 510, 60, 'rgba(14,74,96,0.7)', 31);
   sand(ctx, 478, '#f2dfae', '#c9a86a', 41);
+  // a great brass gear turning far behind the gate — the clockwork reef
+  // showing through the arch, identical in both views
+  ctx.save();
+  ctx.translate(400, 348);
+  ctx.strokeStyle = 'rgba(201,163,92,0.42)'; ctx.lineWidth = 17;
+  ctx.beginPath(); ctx.arc(0, 0, 104, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = 'rgba(201,163,92,0.30)'; ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.arc(0, 0, 76, 0, Math.PI * 2); ctx.stroke();
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2 + 0.26;
+    ctx.strokeStyle = 'rgba(201,163,92,0.42)'; ctx.lineWidth = 13;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * 104, Math.sin(a) * 104);
+    ctx.lineTo(Math.cos(a) * 126, Math.sin(a) * 126);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(201,163,92,0.26)'; ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * 22, Math.sin(a) * 22);
+    ctx.lineTo(Math.cos(a) * 76, Math.sin(a) * 76);
+    ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(232,200,119,0.45)';
+  ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
   // coral arch gate
   coral(ctx, 268, 500, 1.9, '#ff7a6b', 51);
   coral(ctx, 532, 500, 1.9, '#ff8a5c', 61);
@@ -286,6 +311,16 @@ function paintGate(ctx, alt) {
   for (let i = 0; i < 9; i++) {
     const a = Math.PI + (i / 8) * Math.PI;
     blob(ctx, 400 + Math.cos(a) * 138, 392 + Math.sin(a) * 138, 17, 14, i % 2 ? '#ff9a8a' : '#ffc46b', 0.25, 70 + i);
+  }
+  // pearl string-lights draped inside the arch, same pearls both views
+  for (let i = 0; i <= 14; i++) {
+    const a = Math.PI + (i / 14) * Math.PI;
+    const px = 400 + Math.cos(a) * 116, py = 392 + Math.sin(a) * 116;
+    glow(ctx, px, py, 17, 'rgba(255,240,210,0.85)', 0.75);
+    ctx.fillStyle = i % 2 ? '#fff6fa' : '#ffe9ad';
+    ctx.beginPath(); ctx.arc(px, py, 5.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,180,220,0.8)';
+    ctx.beginPath(); ctx.arc(px - 1.8, py - 1.8, 1.8, 0, Math.PI * 2); ctx.fill();
   }
   lantern(ctx, 400, 300, 1.15, !has('lantern'));
   // sign on the arch
@@ -381,6 +416,16 @@ function paintLibrary(ctx, alt) {
   for (let x = 40; x < 800; x += 92) { ctx.beginPath(); ctx.moveTo(x, 478); ctx.lineTo(x - 26, 600); ctx.stroke(); }
   blob(ctx, 400, 552, 250, 40, 'rgba(122,42,62,0.85)', 0.08, 141);
   blob(ctx, 400, 552, 205, 30, 'rgba(160,64,84,0.8)', 0.08, 143);
+  // woven rug border: gold rings and a dotted braid, same in both views
+  ctx.strokeStyle = 'rgba(232,200,119,0.55)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.ellipse(400, 552, 228, 34, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = 'rgba(232,200,119,0.35)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(400, 552, 178, 24, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,233,173,0.8)';
+  for (let i = 0; i < 28; i++) {
+    const a = (i / 28) * Math.PI * 2;
+    ctx.beginPath(); ctx.arc(400 + Math.cos(a) * 203, 552 + Math.sin(a) * 29, 2.6, 0, Math.PI * 2); ctx.fill();
+  }
   // porthole with the sea outside
   glow(ctx, 400, 128, 130, 'rgba(120,220,230,0.7)', 0.6);
   ctx.fillStyle = '#8a6238'; ctx.beginPath(); ctx.arc(400, 128, 92, 0, Math.PI * 2); ctx.fill();
@@ -473,6 +518,21 @@ function paintLibrary(ctx, alt) {
   glow(ctx, 268, 500, 150, 'rgba(255,205,130,0.35)', 0.5);
   glow(ctx, 532, 500, 150, 'rgba(255,205,130,0.35)', 0.5);
   glow(ctx, 400, 540, 210, 'rgba(120,220,230,0.28)', 0.45);
+  // teetering book stacks flanking the map table, identical both views
+  for (const [sx, cols] of [[272, ['#3f8a8a', '#c24b3f', '#e8c877', '#5d4a9d']], [528, ['#e87ab0', '#4a7ae8', '#4a9d5d', '#c24b3f']]]) {
+    cols.forEach((c, i) => {
+      const bw = 62 - i * 7, by = 540 - i * 17;
+      ctx.fillStyle = c;
+      roundRect(ctx, sx - bw / 2 + (i % 2 ? 4 : -3), by - 15, bw, 15, 3); ctx.fill();
+      ctx.fillStyle = 'rgba(246,234,210,0.85)';
+      ctx.fillRect(sx - bw / 2 + (i % 2 ? 4 : -3) + 5, by - 10, bw - 14, 3);
+    });
+    glow(ctx, sx, 468, 30, 'rgba(255,220,150,0.55)', 0.6);
+    ctx.fillStyle = '#ffd98a';
+    ctx.beginPath(); ctx.arc(sx, 468, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#8a6238'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(sx, 474); ctx.lineTo(sx, 486); ctx.stroke();
+  }
   sparkleDust(ctx, 193, 44, 'rgba(255,230,190,');
   grain(ctx, 191, 0.045);
 }
